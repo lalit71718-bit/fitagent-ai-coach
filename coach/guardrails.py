@@ -16,6 +16,7 @@ from agents import (
 from pydantic import BaseModel
 
 from coach.config import MODEL
+from coach.messages import latest_user_message
 
 
 class TopicCheck(BaseModel):
@@ -66,7 +67,10 @@ async def fitness_topic_guardrail(
     agent: Agent,
     input: str | list[TResponseInputItem],
 ) -> GuardrailFunctionOutput:
-    result = await Runner.run(topic_checker, input, context=ctx.context)
+    # Only check the latest user message. Sending the whole history (with earlier
+    # tool calls) to this tool-less agent makes some models try to call tools.
+    latest = latest_user_message(input) or str(input)
+    result = await Runner.run(topic_checker, latest, context=ctx.context)
     check = parse_verdict(str(result.final_output))
     return GuardrailFunctionOutput(
         output_info=check,

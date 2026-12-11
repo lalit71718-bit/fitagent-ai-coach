@@ -5,8 +5,12 @@
 - wellness_coach   : multi-agent orchestrator (agents-as-tools + handoff)
 """
 
-from agents import Agent, RunContextWrapper, handoff
+import json
+
+from agents import Agent, HandoffInputData, RunContextWrapper, handoff
 from pydantic import BaseModel
+
+from coach.messages import latest_user_message
 
 from coach.config import MODEL
 from coach.guardrails import fitness_topic_guardrail
@@ -99,7 +103,38 @@ class PlanBrief(BaseModel):
 
 
 async def _on_plan_handoff(ctx: RunContextWrapper[None], brief: PlanBrief) -> None:
-    pass  # nothing to do; the brief is visible to the Plan Writer in the history
+    pass  # the brief reaches the Plan Writer through `plan_writer_input` below
+
+
+def plan_writer_input(data: HandoffInputData) -> HandoffInputData:
+    """Give the Plan Writer one clean message instead of the raw tool history.
+
+    The Plan Writer has no tools. If it sees earlier tool calls in its input,
+    some models (e.g. on Groq) try to call those tools themselves, which fails
+    with "Tool choice is none, but model called a tool".
+    """
+    summary, tool_outputs = "", []
+    for item in (*data.pre_handoff_items, *data.new_items):
+        raw = getattr(item, "raw_item", None)
+        if getattr(item, "type", "") == "handoff_call_item":
+            try:
+                summary = json.loads(getattr(raw, "arguments", "") or "{}").get("summary", "")
+            except json.JSONDecodeError:
+                pass
+        elif getattr(item, "type", "") == "tool_call_output_item":
+            tool_outputs.append(str(getattr(item, "output", "")))
+
+    findings = summary or "\n\n".join(tool_outputs) or "(no findings)"
+    message = (
+        f"User request:\n{latest_user_message(data.input_history)}\n\n"
+        f"Coach's findings (use these numbers exactly):\n{findings}"
+    )
+    # input_items replaces what the next agent sees; the chat memory is unchanged.
+    return data.clone(
+        input_history=({"role": "user", "content": message},),
+        pre_handoff_items=(),
+        input_items=(),
+    )
 
 
 # A handoff with a real input field. A parameter-less handoff produces a tool
@@ -109,6 +144,7 @@ plan_writer_handoff = handoff(
     plan_writer_agent,
     input_type=PlanBrief,
     on_handoff=_on_plan_handoff,
+    input_filter=plan_writer_input,
     tool_description_override=(
         "Hand over to the Plan Writer to format the final plan. "
         "Put everything gathered so far in `summary`."
