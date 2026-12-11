@@ -8,3 +8,10 @@ python-dotenv>=1.1
 ipykernel>=6.30
 # dev
 pytest>=8.0
+
+# Chainlit -> literalai -> traceloop-sdk breaks with the newest OpenTelemetry
+# ("cannot import name 'LogExporter'"). Pin a known-good, matching set.
+traceloop-sdk==0.47.1
+opentelemetry-api==1.37.0
+opentelemetry-sdk==1.37.0
+opentelemetry-exporter-otlp==1.37.0
