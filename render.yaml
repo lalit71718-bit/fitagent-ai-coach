@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: fitagent-coach
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python rag_setup/build_vector_db.py
+    startCommand: chainlit run app/5_multi_agent.py --host 0.0.0.0 --port $PORT --headless
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_DEFAULT_MODEL
+        value: gpt-5-nano
+      - key: EXA_API_KEY
+        sync: false
+      - key: CHAINLIT_AUTH_SECRET
+        generateValue: true
+      - key: CHAINLIT_USERNAME
+        value: admin
+      - key: CHAINLIT_PASSWORD
+        generateValue: true

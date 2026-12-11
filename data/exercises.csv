@@ -1,0 +1,67 @@
+Category,Activity,Intensity,MET
+Walking,Walking slowly (3.2 km/h),light,2.8
+Walking,Walking moderate pace (4.8 km/h),moderate,3.5
+Walking,Walking brisk pace (5.6 km/h),moderate,4.3
+Walking,Walking very brisk (6.4 km/h),vigorous,5.0
+Walking,Hiking cross-country,vigorous,6.0
+Walking,Walking upstairs,vigorous,8.0
+Running,Jogging general,vigorous,7.0
+Running,Running 8 km/h (7.5 min/km),vigorous,8.3
+Running,Running 9.7 km/h (6.2 min/km),vigorous,9.8
+Running,Running 11.3 km/h (5.3 min/km),vigorous,11.0
+Running,Running 12.9 km/h (4.7 min/km),vigorous,11.8
+Running,Running 16 km/h (3.7 min/km),vigorous,14.5
+Running,Trail running,vigorous,9.0
+Cycling,Cycling leisurely (<16 km/h),light,4.0
+Cycling,Cycling moderate (19-22 km/h),moderate,8.0
+Cycling,Cycling fast (22-25 km/h),vigorous,10.0
+Cycling,Cycling racing (>32 km/h),vigorous,15.8
+Cycling,Stationary bike moderate effort,moderate,6.8
+Cycling,Stationary bike vigorous effort,vigorous,8.8
+Cycling,Mountain biking,vigorous,8.5
+Swimming,Swimming leisurely,moderate,6.0
+Swimming,Swimming freestyle moderate,vigorous,8.3
+Swimming,Swimming freestyle fast,vigorous,9.8
+Swimming,Swimming breaststroke,vigorous,10.3
+Swimming,Swimming butterfly,vigorous,13.8
+Swimming,Water aerobics,light,5.5
+Strength,Weight lifting light effort,moderate,3.5
+Strength,Weight lifting vigorous effort,vigorous,6.0
+Strength,Bodyweight exercises (push-ups sit-ups),moderate,3.8
+Strength,Circuit training,vigorous,8.0
+Strength,Kettlebell training,vigorous,9.8
+Strength,Resistance band training,moderate,3.5
+Strength,Calisthenics vigorous,vigorous,8.0
+HIIT,High-intensity interval training,vigorous,8.0
+HIIT,Burpees,vigorous,8.0
+HIIT,Jumping jacks,vigorous,7.7
+HIIT,Jump rope moderate,vigorous,11.8
+HIIT,Jump rope fast,vigorous,12.3
+HIIT,Rowing machine moderate,moderate,7.0
+HIIT,Rowing machine vigorous,vigorous,8.5
+HIIT,Elliptical trainer moderate,moderate,5.0
+Mind-Body,Yoga Hatha,light,2.5
+Mind-Body,Yoga power,moderate,4.0
+Mind-Body,Pilates,moderate,3.0
+Mind-Body,Stretching,light,2.3
+Mind-Body,Tai chi,light,3.0
+Sports,Basketball game,vigorous,8.0
+Sports,Football (soccer) casual,vigorous,7.0
+Sports,Football (soccer) competitive,vigorous,10.0
+Sports,Tennis singles,vigorous,8.0
+Sports,Tennis doubles,moderate,6.0
+Sports,Badminton casual,moderate,5.5
+Sports,Cricket batting and bowling,moderate,5.0
+Sports,Volleyball casual,moderate,4.0
+Sports,Table tennis,moderate,4.0
+Sports,Boxing sparring,vigorous,7.8
+Sports,Boxing punching bag,moderate,5.5
+Sports,Martial arts moderate pace,vigorous,10.3
+Dance,Dancing general,moderate,5.0
+Dance,Zumba / aerobic dance,vigorous,7.3
+Dance,Bhangra / folk dance,vigorous,6.5
+Daily Life,Housecleaning general,light,3.3
+Daily Life,Gardening,moderate,3.8
+Daily Life,Playing with children moderate,moderate,4.0
+Daily Life,Climbing stairs slowly,moderate,4.0
+Daily Life,Sitting at desk,light,1.3

@@ -1,0 +1,10 @@
+openai-agents>=0.3.0
+openai>=1.107.0
+chainlit>=2.8.0
+chromadb>=1.0.20
+pydantic>=2.11
+python-dotenv>=1.1
+# notebooks
+ipykernel>=6.30
+# dev
+pytest>=8.0

@@ -1,0 +1,24 @@
+# secrets
+.env
+.env.local
+
+# python
+__pycache__/
+*.pyc
+.venv*/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# generated data
+chroma/
+*.db
+.files/
+.chainlit/
+chainlit.md
+
+# misc
+*.log
+.DS_Store
+.vscode/
+.claude/
