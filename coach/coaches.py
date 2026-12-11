@@ -5,7 +5,8 @@
 - wellness_coach   : multi-agent orchestrator (agents-as-tools + handoff)
 """
 
-from agents import Agent
+from agents import Agent, RunContextWrapper, handoff
+from pydantic import BaseModel
 
 from coach.config import MODEL
 from coach.guardrails import fitness_topic_guardrail
@@ -88,6 +89,32 @@ plan_writer_agent = Agent(
 # ---------------------------------------------------------------------------
 # 4) Wellness coach: the orchestrator
 # ---------------------------------------------------------------------------
+
+
+class PlanBrief(BaseModel):
+    """What the coach hands over to the Plan Writer."""
+
+    summary: str
+    """All numbers, meal ideas and workouts gathered so far."""
+
+
+async def _on_plan_handoff(ctx: RunContextWrapper[None], brief: PlanBrief) -> None:
+    pass  # nothing to do; the brief is visible to the Plan Writer in the history
+
+
+# A handoff with a real input field. A parameter-less handoff produces a tool
+# schema with an empty "properties" object, which Groq rejects with
+# "'required' present but 'properties' is missing".
+plan_writer_handoff = handoff(
+    plan_writer_agent,
+    input_type=PlanBrief,
+    on_handoff=_on_plan_handoff,
+    tool_description_override=(
+        "Hand over to the Plan Writer to format the final plan. "
+        "Put everything gathered so far in `summary`."
+    ),
+)
+
 nutrition_tool = nutrition_agent.as_tool(
     tool_name="nutrition_expert",
     tool_description="Answers calorie questions, meal calories and daily calorie targets.",
@@ -111,6 +138,6 @@ wellness_coach = Agent(
     {SAFETY_NOTE}
     """,
     tools=[body_metrics_tool, nutrition_tool, workout_tool],
-    handoffs=[plan_writer_agent],
+    handoffs=[plan_writer_handoff],
     input_guardrails=[fitness_topic_guardrail],
 )
