@@ -8,10 +8,11 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
-      - key: OPENAI_API_KEY
+      # Free option: Gemini. Change to "openai" and set OPENAI_API_KEY to use OpenAI.
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
         sync: false
-      - key: OPENAI_DEFAULT_MODEL
-        value: gpt-5-nano
       - key: EXA_API_KEY
         sync: false
       - key: CHAINLIT_AUTH_SECRET
