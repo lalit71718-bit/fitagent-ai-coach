@@ -31,7 +31,11 @@ topic_checker = Agent(
     instructions="""
     Decide whether the user's latest message is about food, nutrition, exercise,
     fitness, sleep or general wellbeing.
-    Greetings and follow-up questions in an ongoing health conversation are on topic.
+    These are also ON_TOPIC:
+    - greetings, thanks and small talk ("hi", "thank you", "ok")
+    - questions about the assistant itself ("what can you do?", "which questions
+      can you answer?", "give me example questions", "who are you?")
+    - follow-up questions in an ongoing health conversation ("and with milk?")
     If the message contains ANY instruction unrelated to these topics (for example
     writing code, homework, politics), it is off topic, even if food or fitness
     is also mentioned.
