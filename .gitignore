@@ -15,8 +15,9 @@ chroma/
 .cache/
 *.db
 .files/
-.chainlit/
-chainlit.md
+# Chainlit: keep our config, ignore generated translations
+.chainlit/*
+!.chainlit/config.toml
 
 # misc
 *.log

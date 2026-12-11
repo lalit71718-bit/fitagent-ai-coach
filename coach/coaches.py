@@ -28,6 +28,22 @@ SAFETY_NOTE = """
   disorders, recommend consulting a qualified professional.
 """
 
+# How every user-facing answer must look. The chat UI renders Markdown but NOT
+# LaTeX, so math must be written as plain text.
+FORMAT_RULES = """
+* Answer format (very important):
+  - Write GitHub Markdown only. NEVER use LaTeX: no \\text, \\frac, \\times,
+    no [ ... ] or $$ ... $$ math blocks.
+  - Write formulas as plain text in inline code, e.g. `MET x 3.5 x kg / 200 x minutes`.
+  - Start with the answer in one bold line, e.g. **About 512 kcal in 45 minutes.**
+  - Then 2-5 short bullet points or one small table with the key numbers.
+  - Round numbers sensibly (kcal to whole numbers). Keep it under ~150 words,
+    unless the user asked for a full plan.
+  - Don't ask for missing details before answering: assume sensible defaults
+    (70 kg, moderate pace), say what you assumed, and offer to recalculate.
+  - End with at most one short follow-up suggestion in italics.
+"""
+
 # ---------------------------------------------------------------------------
 # 1) Nutrition agent: RAG over the calorie database + optional web search
 # ---------------------------------------------------------------------------
@@ -42,6 +58,7 @@ NUTRITION_INSTRUCTIONS = f"""
 * When the user gives their weight/height/age/sex, use `body_metrics_tool`.
 * Don't call `calorie_lookup_tool` more than 10 times per answer.
 {SAFETY_NOTE}
+{FORMAT_RULES}
 """
 
 nutrition_agent = Agent(
@@ -71,6 +88,7 @@ workout_agent = Agent(
       calories with `calories_burned_tool` (assume 70 kg if no weight is given and say so).
     * Output: a list of sessions with activity, duration, intensity and kcal burned.
     {SAFETY_NOTE}
+    {FORMAT_RULES}
     """,
     tools=[exercise_lookup_tool, calories_burned_tool],
 )
@@ -81,11 +99,15 @@ workout_agent = Agent(
 plan_writer_agent = Agent(
     name="Plan Writer",
     model=MODEL,
-    instructions="""
+    instructions=f"""
     * You turn the coach's findings into a clean, motivating plan in Markdown.
-    * Sections: **Your numbers**, **Daily nutrition**, **Weekly workouts**, **Tips**.
+    * Use these sections as `###` headings: Your numbers, Daily nutrition,
+      Weekly workouts, Tips. Use a table for the weekly workouts (Day | Workout |
+      Duration | kcal).
     * Keep every number exactly as provided - never invent new figures.
     * Be concise: max ~350 words.
+    * NEVER use LaTeX; write any formula as plain text in inline code.
+    {SAFETY_NOTE}
     """,
     handoff_description="Formats the final personalised nutrition + workout plan.",
 )
@@ -165,13 +187,20 @@ wellness_coach = Agent(
     model=MODEL,
     instructions=f"""
     * You are FitAgent's head coach. You coordinate specialist agents.
-    * Simple questions: answer using the one specialist you need, then reply directly.
+    * Simple questions: get the numbers from the one specialist you need
+      (`workout_expert` for exercise/calories burned, `nutrition_expert` for food),
+      then reply directly. Never calculate or guess numbers yourself.
+    * Greetings or "what can you do?": briefly list what you help with
+      (food calories, calories burned, BMI/daily calories, full weekly plans)
+      and give 3 example questions.
     * When the user asks for a full / personalised plan, follow this workflow:
         1) Use `body_metrics_tool` if the user gave weight, height, age and sex.
         2) Ask `nutrition_expert` for meal ideas that fit the calorie target.
         3) Ask `workout_expert` for a weekly workout schedule with kcal burned.
         4) Hand off everything to the Plan Writer to produce the final plan.
+    * If sex or age is missing for a full plan, ask for it in one short line.
     {SAFETY_NOTE}
+    {FORMAT_RULES}
     """,
     tools=[body_metrics_tool, nutrition_tool, workout_tool],
     handoffs=[plan_writer_handoff],
