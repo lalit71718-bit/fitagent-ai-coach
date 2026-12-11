@@ -58,16 +58,26 @@ LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai").strip().lower()
 if LLM_PROVIDER not in PROVIDERS:
     raise ValueError(f"LLM_PROVIDER must be one of {sorted(PROVIDERS)}")
 
-MODEL = os.getenv("LLM_MODEL", "").strip() or PROVIDERS[LLM_PROVIDER]["model"]
+# The model *name*, e.g. "openai/gpt-oss-120b". Agents use MODEL below.
+MODEL_NAME = os.getenv("LLM_MODEL", "").strip() or PROVIDERS[LLM_PROVIDER]["model"]
+# What agents get as `model=`. For OpenAI it is just the name; for other
+# providers it becomes a model object (see below).
+MODEL = MODEL_NAME
 
 # Free tiers allow few requests per minute. On "429 Too Many Requests" the
 # OpenAI client waits (honouring the provider's Retry-After) and retries.
 MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "5"))
 
 
-def _configure_compatible_provider(provider: str) -> None:
-    """Route all agents to an OpenAI-compatible provider (Gemini, Groq)."""
+def _configure_compatible_provider(provider: str):
+    """Route all agents to an OpenAI-compatible provider (Gemini, Groq).
+
+    Returns a model object. Passing an object instead of a plain string matters:
+    the Agents SDK reads a name like "openai/gpt-oss-120b" as
+    "<provider>/<model>" and would strip the "openai/" prefix that Groq needs.
+    """
     from agents import (
+        OpenAIChatCompletionsModel,
         set_default_openai_api,
         set_default_openai_client,
         set_tracing_disabled,
@@ -92,7 +102,8 @@ def _configure_compatible_provider(provider: str) -> None:
     set_default_openai_api("chat_completions")
     # Traces are uploaded to OpenAI, which needs an OpenAI key
     set_tracing_disabled(True)
+    return OpenAIChatCompletionsModel(model=MODEL_NAME, openai_client=client)
 
 
 if LLM_PROVIDER != "openai":
-    _configure_compatible_provider(LLM_PROVIDER)
+    MODEL = _configure_compatible_provider(LLM_PROVIDER)
