@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check Python syntax
+        run: python -m compileall -q coach app rag_setup tests
+
+      - name: Check notebooks are valid JSON
+        run: |
+          for nb in notebooks/*.ipynb; do
+            python -c "import json,sys; json.load(open(sys.argv[1]))" "$nb" || exit 1
+          done
+
+      - name: Build vector database
+        run: python rag_setup/build_vector_db.py
+
+      - name: Run tests
+        run: pytest -v
