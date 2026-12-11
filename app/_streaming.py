@@ -68,8 +68,9 @@ async def stream_agent_reply(agent, user_input: str, session=None) -> None:
     except APITimeoutError:
         msg.content += "\n\n⚠️ The AI provider took too long to answer. Please try again."
     except Exception as e:  # never leave the user with an endless spinner
-        log.exception("Agent run failed")
-        msg.content += f"\n\n⚠️ Sorry, something went wrong: `{type(e).__name__}: {e}`"
+        detail = getattr(e, "body", None) or e  # Gemini puts the reason in .body
+        log.exception("Agent run failed: %s", detail)
+        msg.content += f"\n\n⚠️ Sorry, something went wrong: `{type(e).__name__}: {detail}`"
 
     if msg.streaming:
         await msg.update()  # message already exists in the UI

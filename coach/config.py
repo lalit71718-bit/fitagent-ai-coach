@@ -7,6 +7,7 @@ Two providers are supported:
   OpenAI-compatible endpoint, so all agent code stays the same.
 """
 
+import logging
 import os
 from pathlib import Path
 
@@ -14,6 +15,11 @@ import dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 dotenv.load_dotenv(PROJECT_ROOT / ".env")
+
+# HTTP client logs include full request URLs, and the Exa URL contains the
+# API key. Only log warnings so secrets never end up in server logs.
+for _name in ("httpx", "httpx2", "httpcore", "mcp.client.streamable_http"):
+    logging.getLogger(_name).setLevel(logging.WARNING)
 
 DATA_DIR = PROJECT_ROOT / "data"
 CHROMA_DIR = PROJECT_ROOT / "chroma"
