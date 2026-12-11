@@ -1,10 +1,11 @@
 """Central configuration: environment variables, paths and LLM provider.
 
-Two providers are supported:
-- LLM_PROVIDER=openai (default) -> needs OPENAI_API_KEY (paid)
-- LLM_PROVIDER=gemini           -> needs GEMINI_API_KEY (free tier at
-  https://aistudio.google.com/apikey). Gemini is used through its
-  OpenAI-compatible endpoint, so all agent code stays the same.
+Three providers are supported:
+- LLM_PROVIDER=openai (default) -> OPENAI_API_KEY (paid)
+- LLM_PROVIDER=gemini           -> GEMINI_API_KEY (free tier)
+- LLM_PROVIDER=groq             -> GROQ_API_KEY   (free tier, fast)
+Gemini and Groq are used through their OpenAI-compatible endpoints, so all
+agent code stays the same.
 """
 
 import logging
@@ -31,20 +32,41 @@ EXA_API_KEY = os.getenv("EXA_API_KEY", "").strip()
 NUTRITION_COLLECTION = "nutrition_db"
 EXERCISE_COLLECTION = "exercise_db"
 
-GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+# OpenAI-compatible providers. Each needs its own API key env var.
+PROVIDERS = {
+    "openai": {
+        "key_env": "OPENAI_API_KEY",
+        "base_url": None,  # the OpenAI SDK default
+        "model": os.getenv("OPENAI_DEFAULT_MODEL", "gpt-5-nano"),
+        "signup": "https://platform.openai.com/api-keys",
+    },
+    "gemini": {
+        "key_env": "GEMINI_API_KEY",
+        "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
+        "model": "gemini-flash-latest",
+        "signup": "https://aistudio.google.com/apikey",
+    },
+    "groq": {
+        "key_env": "GROQ_API_KEY",
+        "base_url": "https://api.groq.com/openai/v1",
+        "model": "openai/gpt-oss-120b",
+        "signup": "https://console.groq.com/keys",
+    },
+}
 
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "openai").strip().lower()
-if LLM_PROVIDER not in ("openai", "gemini"):
-    raise ValueError("LLM_PROVIDER must be 'openai' or 'gemini'")
+if LLM_PROVIDER not in PROVIDERS:
+    raise ValueError(f"LLM_PROVIDER must be one of {sorted(PROVIDERS)}")
 
-_DEFAULT_MODELS = {
-    "openai": os.getenv("OPENAI_DEFAULT_MODEL", "gpt-5-nano"),
-    "gemini": "gemini-flash-latest",
-}
-MODEL = os.getenv("LLM_MODEL", "").strip() or _DEFAULT_MODELS[LLM_PROVIDER]
+MODEL = os.getenv("LLM_MODEL", "").strip() or PROVIDERS[LLM_PROVIDER]["model"]
+
+# Free tiers allow few requests per minute. On "429 Too Many Requests" the
+# OpenAI client waits (honouring the provider's Retry-After) and retries.
+MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "5"))
 
 
-def _configure_gemini() -> None:
+def _configure_compatible_provider(provider: str) -> None:
+    """Route all agents to an OpenAI-compatible provider (Gemini, Groq)."""
     from agents import (
         set_default_openai_api,
         set_default_openai_client,
@@ -52,25 +74,25 @@ def _configure_gemini() -> None:
     )
     from openai import AsyncOpenAI
 
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    cfg = PROVIDERS[provider]
+    api_key = os.getenv(cfg["key_env"], "").strip()
     if not api_key:
         # Don't crash on import (e.g. while building the vector DB);
         # requests will fail with a clear auth error until a key is set.
         print(
-            "WARNING: LLM_PROVIDER=gemini but GEMINI_API_KEY is not set. "
-            "Get a free key at https://aistudio.google.com/apikey"
+            f"WARNING: LLM_PROVIDER={provider} but {cfg['key_env']} is not set. "
+            f"Get a free key at {cfg['signup']}"
         )
-        api_key = "missing-gemini-key"
-    # Fail fast instead of hanging: 90 s per request, 2 retries (e.g. on rate limits)
+        api_key = f"missing-{provider}-key"
     client = AsyncOpenAI(
-        base_url=GEMINI_BASE_URL, api_key=api_key, timeout=90, max_retries=2
+        base_url=cfg["base_url"], api_key=api_key, timeout=90, max_retries=MAX_RETRIES
     )
     set_default_openai_client(client, use_for_tracing=False)
-    # Gemini supports the Chat Completions API, not the Responses API
+    # These providers support the Chat Completions API, not the Responses API
     set_default_openai_api("chat_completions")
     # Traces are uploaded to OpenAI, which needs an OpenAI key
     set_tracing_disabled(True)
 
 
-if LLM_PROVIDER == "gemini":
-    _configure_gemini()
+if LLM_PROVIDER != "openai":
+    _configure_compatible_provider(LLM_PROVIDER)

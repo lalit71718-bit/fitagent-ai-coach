@@ -5,7 +5,7 @@ A hands-on project for learning **AI agents in Python** with the
 You go step by step from a one-line agent to a **guarded, multi-agent coach** with a chat UI.
 The coach answers nutrition questions, plans workouts and builds personalised weekly plans.
 
-![python](https://img.shields.io/badge/python-3.11%20|%203.12-blue) ![agents](https://img.shields.io/badge/OpenAI-Agents%20SDK-black) ![llm](https://img.shields.io/badge/LLM-Gemini%20(free)%20|%20OpenAI-4285F4) ![ui](https://img.shields.io/badge/UI-Chainlit-orange)
+![python](https://img.shields.io/badge/python-3.11%20|%203.12-blue) ![agents](https://img.shields.io/badge/OpenAI-Agents%20SDK-black) ![llm](https://img.shields.io/badge/LLM-Groq%20|%20Gemini%20|%20OpenAI-4285F4) ![ui](https://img.shields.io/badge/UI-Chainlit-orange)
 
 ## ✨ What you will build
 
@@ -47,10 +47,11 @@ Then build the chatbot in 5 steps (`app/`):
 
 | Provider | Cost | Get a key | `.env` settings |
 |---|---|---|---|
-| **Google Gemini** (default) | Free tier | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=...` |
+| **Groq** (default) | Free tier, very fast | [console.groq.com/keys](https://console.groq.com/keys) | `LLM_PROVIDER=groq`, `GROQ_API_KEY=...` |
+| Google Gemini | Free tier (low per-minute limits) | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | `LLM_PROVIDER=gemini`, `GEMINI_API_KEY=...` |
 | OpenAI | Paid (very cheap with `gpt-5-nano`) | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | `LLM_PROVIDER=openai`, `OPENAI_API_KEY=...` |
 
-Gemini runs through its [OpenAI-compatible endpoint](https://ai.google.dev/gemini-api/docs/openai), so the agent code is identical for both
+Groq and Gemini run through their OpenAI-compatible endpoints ([Groq](https://console.groq.com/docs/openai), [Gemini](https://ai.google.dev/gemini-api/docs/openai)), so the agent code is identical for all three
 (see [`coach/config.py`](coach/config.py)). Override the model with `LLM_MODEL`.
 Optional: an [Exa API key](https://exa.ai) for web search.
 
@@ -63,7 +64,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 cp .env.template .env        # Windows: copy .env.template .env
-# then open .env and add your GEMINI_API_KEY (or OpenAI key)
+# then open .env and add your GROQ_API_KEY (or a Gemini / OpenAI key)
 
 python rag_setup/build_vector_db.py   # builds ./chroma (one time)
 ```
@@ -85,7 +86,7 @@ Try these prompts:
 
 ```
 coach/            reusable agent package
-  config.py         env, paths, LLM provider (Gemini / OpenAI)
+  config.py         env, paths, LLM provider (Groq / Gemini / OpenAI)
   calculations.py   BMI, BMR, TDEE, calories burned (pure, tested)
   knowledge.py      ChromaDB search (foods + exercises)
   tools.py          @function_tool wrappers
@@ -110,8 +111,10 @@ GitHub Actions ([ci.yml](.github/workflows/ci.yml)) checks syntax, builds the DB
 ## ☁️ Deploy to Render
 
 [`render.yaml`](render.yaml) deploys the final app (step 5) on Render's free tier.
-Create a **Blueprint** from your repo, then set `GEMINI_API_KEY` (and optionally `EXA_API_KEY`).
-To use OpenAI instead, set `LLM_PROVIDER=openai` and add `OPENAI_API_KEY` in the service's *Environment* tab.
+Create a **Blueprint** from your repo, then set `GROQ_API_KEY`.
+To switch provider, change `LLM_PROVIDER` (`groq` / `gemini` / `openai`) and add the matching key in the
+service's *Environment* tab. Optionally add `EXA_API_KEY` for web search.
+Free tiers have per-minute limits; the app waits and retries automatically (`LLM_MAX_RETRIES`, default 5).
 Render generates the login password; you can find it in the service's *Environment* tab.
 
 ## 📚 Resources

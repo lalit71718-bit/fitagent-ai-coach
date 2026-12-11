@@ -10,8 +10,8 @@ from agents.mcp import MCPServerStreamableHttp
 
 from coach.config import EXA_API_KEY, LLM_PROVIDER
 
-# JSON-schema keywords that Gemini's function declarations reject with
-# "400 Bad Request" (OpenAI ignores them).
+# JSON-schema keywords that Gemini (and some other OpenAI-compatible
+# providers) reject with "400 Bad Request". OpenAI ignores them.
 _GEMINI_UNSUPPORTED_KEYS = {"$schema", "$id", "$comment", "additionalProperties"}
 
 
@@ -32,7 +32,7 @@ class GeminiSafeMCPServer(MCPServerStreamableHttp):
 
     async def list_tools(self, *args, **kwargs):
         tools = await super().list_tools(*args, **kwargs)
-        if LLM_PROVIDER != "gemini":
+        if LLM_PROVIDER == "openai":
             return tools
         cleaned = []
         for tool in tools:

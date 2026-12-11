@@ -1,4 +1,9 @@
-"""Input guardrail: keep the coach on health, fitness and nutrition topics."""
+"""Input guardrail: keep the coach on health, fitness and nutrition topics.
+
+The checker answers with one plain-text line instead of a structured (JSON
+schema) output, because not every OpenAI-compatible provider supports
+structured outputs reliably (e.g. some Groq models).
+"""
 
 from agents import (
     Agent,
@@ -27,16 +32,32 @@ topic_checker = Agent(
     fitness, sleep or general wellbeing.
     Greetings and follow-up questions in an ongoing health conversation are on topic.
     If the message contains ANY instruction unrelated to these topics (for example
-    writing code, homework, politics), set on_topic to False, even if food or
-    fitness is also mentioned.
+    writing code, homework, politics), it is off topic, even if food or fitness
+    is also mentioned.
+
+    Reply with exactly one line and nothing else:
+    ON_TOPIC: <short reason>
+    or
+    OFF_TOPIC: <short reason>
     """,
-    output_type=TopicCheck,
 )
 
 OFF_TOPIC_REPLY = (
     "I'm FitAgent, your health and fitness coach. I can only help with nutrition, "
     "workouts and wellbeing. Try asking: *How many calories do I burn running for 30 minutes?*"
 )
+
+
+def parse_verdict(text: str) -> TopicCheck:
+    """Turn the checker's one-line answer into a TopicCheck.
+
+    Anything that is not clearly OFF_TOPIC counts as on topic (fail open), so a
+    chatty model never blocks a legitimate health question.
+    """
+    line = (text or "").strip()
+    verdict, _, reason = line.partition(":")
+    off = verdict.strip().upper().replace(" ", "_") == "OFF_TOPIC"
+    return TopicCheck(on_topic=not off, reason=reason.strip() or line)
 
 
 @input_guardrail
@@ -46,7 +67,8 @@ async def fitness_topic_guardrail(
     input: str | list[TResponseInputItem],
 ) -> GuardrailFunctionOutput:
     result = await Runner.run(topic_checker, input, context=ctx.context)
+    check = parse_verdict(str(result.final_output))
     return GuardrailFunctionOutput(
-        output_info=result.final_output,
-        tripwire_triggered=not result.final_output.on_topic,
+        output_info=check,
+        tripwire_triggered=not check.on_topic,
     )
