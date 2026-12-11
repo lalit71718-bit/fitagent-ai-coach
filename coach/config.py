@@ -17,6 +17,7 @@ dotenv.load_dotenv(PROJECT_ROOT / ".env")
 
 DATA_DIR = PROJECT_ROOT / "data"
 CHROMA_DIR = PROJECT_ROOT / "chroma"
+EMBEDDING_CACHE_DIR = PROJECT_ROOT / ".cache" / "onnx_models"
 MEMORY_DB = PROJECT_ROOT / "conversation_history.db"
 
 EXA_API_KEY = os.getenv("EXA_API_KEY", "").strip()
@@ -54,7 +55,10 @@ def _configure_gemini() -> None:
             "Get a free key at https://aistudio.google.com/apikey"
         )
         api_key = "missing-gemini-key"
-    client = AsyncOpenAI(base_url=GEMINI_BASE_URL, api_key=api_key)
+    # Fail fast instead of hanging: 90 s per request, 2 retries (e.g. on rate limits)
+    client = AsyncOpenAI(
+        base_url=GEMINI_BASE_URL, api_key=api_key, timeout=90, max_retries=2
+    )
     set_default_openai_client(client, use_for_tracing=False)
     # Gemini supports the Chat Completions API, not the Responses API
     set_default_openai_api("chat_completions")

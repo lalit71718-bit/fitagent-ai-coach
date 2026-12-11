@@ -12,6 +12,7 @@ venv/
 
 # generated data
 chroma/
+.cache/
 *.db
 .files/
 .chainlit/

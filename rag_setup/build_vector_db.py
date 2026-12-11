@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import chromadb  # noqa: E402
 
+from coach.knowledge import use_project_model_cache  # noqa: E402
 from coach.config import (  # noqa: E402
     CHROMA_DIR,
     DATA_DIR,
@@ -89,6 +90,7 @@ def rebuild(client, name: str, docs: list[str], metas: list[dict]) -> None:
 
 def main() -> None:
     print(f"Building vector database in {CHROMA_DIR} ...")
+    use_project_model_cache()
     client = chromadb.PersistentClient(path=str(CHROMA_DIR))
     rebuild(client, NUTRITION_COLLECTION, *load_foods())
     rebuild(client, EXERCISE_COLLECTION, *load_exercises())

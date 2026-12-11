@@ -10,7 +10,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent.parent)]
 
 import chainlit as cl  # noqa: E402
 from _auth import check_credentials  # noqa: E402
-from _streaming import stream_agent_reply  # noqa: E402
+from _streaming import stream_agent_reply, warm_up_knowledge  # noqa: E402
 from agents import SQLiteSession  # noqa: E402
 
 from coach.coaches import wellness_coach  # noqa: E402
@@ -44,6 +44,7 @@ async def set_starters():
 
 @cl.on_chat_start
 async def on_chat_start():
+    warm_up_knowledge()
     await connect_mcp()
     session = SQLiteSession(cl.context.session.id, str(MEMORY_DB))
     cl.user_session.set("agent_session", session)
