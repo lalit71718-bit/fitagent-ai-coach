@@ -118,6 +118,9 @@ The notebooks run in VS Code or Jupyter.
 
 ## ☁️ Deploy to Render (free)
 
+> 🆕 Never deployed anything before? Follow the beginner guide:
+> [docs/DEPLOY_FROM_SCRATCH.md](docs/DEPLOY_FROM_SCRATCH.md)
+
 1. Fork or push this repo to your GitHub.
 2. In [Render](https://dashboard.render.com): **New → Blueprint**, then pick the repo. [`render.yaml`](render.yaml) sets everything up.
 3. Enter your `GROQ_API_KEY` and click **Apply**.
@@ -126,6 +129,29 @@ The notebooks run in VS Code or Jupyter.
 
 To switch provider, change `LLM_PROVIDER` (`groq` / `gemini` / `openai`) and add the matching key.
 Free tiers have per-minute limits, so the app automatically waits and retries (`LLM_MAX_RETRIES`, default 5).
+
+## 🤝 Make it your own / contribute
+
+Want FitAgent on your own GitHub profile? Build on it, don't just copy it.
+
+1. **Fork** this repo (top-right **Fork** button). Your copy lives at
+   `github.com/<your-username>/fitagent-ai-coach`.
+2. **Deploy your own copy** with the [beginner guide](docs/DEPLOY_FROM_SCRATCH.md).
+   Change `name:` in [`render.yaml`](render.yaml) first (for example `fitagent-<yourname>`),
+   because `fitagent-coach` is already taken.
+3. **Add your own features**, for example a new specialist agent, a new tool, more food data,
+   or UI changes. Your commits show up on your profile's contribution graph.
+4. **Optional:** open a **Pull Request** back to this repo to share an improvement.
+   Once it's merged, you appear in this repo's contributors list.
+
+Good to know about how GitHub gives credit:
+
+| Question | Answer |
+|---|---|
+| Does being added as a collaborator give me credit? | No. Credit comes from **your own commits**, not from being a collaborator. |
+| Can a collaborator remove the owner? | No. The owner of a personal repo can't be removed by collaborators. |
+| Who gets credit for the existing code? | Its original author, whoever owns the repo. Commit history keeps the author of every commit. |
+| How do I show my work honestly? | Fork it, build on it, and say so in your README: *"Extended from FitAgent by Lalit: added X, Y, Z."* |
 
 ## 🛠️ Lessons learned (troubleshooting)
 
